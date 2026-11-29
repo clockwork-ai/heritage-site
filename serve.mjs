@@ -79,8 +79,8 @@ http.createServer((req,res)=>{
     res.end();
     return;
   }
-  // Old link /coaching?plan=Physique OS. The space may arrive as %20 or +.
-  // Only that plan. The query string is not copied onto /rebuild.
+  // Old link /coaching?plan=Physique OS. Case sensitive, same as middleware.js and .htaccess.
+  // The space may arrive as %20 or +. Only that plan. Location is /rebuild with no query.
   if (u === "/coaching" || u === "/coaching/") {
     const raw = req.url.includes("?") ? req.url.slice(req.url.indexOf("?") + 1) : "";
     if (new URLSearchParams(raw).get("plan") === "Physique OS") {

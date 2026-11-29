@@ -571,6 +571,52 @@ test("old offer aliases redirect to The Full Rebuild", async ({ request }) => {
   expect(kept.headers().location).toBe("/rebuild?from=old");
 });
 
+test("old Physique OS coaching link redirects to The Full Rebuild", async ({ request }) => {
+  const vercel = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+  const htaccess = fs.readFileSync(".htaccess", "utf8");
+  const rules = vercel.redirects.filter((rule) =>
+    (rule.source === "/coaching" || rule.source === "/coaching/") &&
+    rule.has?.some((item) => item.type === "query" && item.key === "plan" && item.value === "Physique OS"),
+  );
+  expect(rules.map((rule) => rule.source).sort()).toEqual(["/coaching", "/coaching/"]);
+  for (const rule of rules) {
+    expect(rule.permanent).toBe(true);
+    const dest = new URL(rule.destination, "https://callumbcoaching.co.uk");
+    expect(dest.pathname).toBe("/rebuild");
+    expect(dest.searchParams.get("plan") ?? "").toBe("");
+    expect(rule.destination).not.toContain("Physique");
+  }
+  const trailing = vercel.redirects.find((rule) => rule.source === "/coaching/" && !rule.has);
+  expect(trailing.destination).toBe("/coaching");
+  expect(vercel.redirects.findIndex((rule) => rule.has && rule.source === "/coaching/")).toBeLessThan(
+    vercel.redirects.findIndex((rule) => rule === trailing),
+  );
+  expect(htaccess).toContain('RewriteCond %{QUERY_STRING} "(^|&)plan=Physique(%20|\\+)OS(&|$)"');
+  expect(htaccess).toContain("RewriteRule ^coaching/?$ /rebuild? [R=301,L]");
+
+  for (const route of [
+    "/coaching?plan=Physique%20OS",
+    "/coaching?plan=Physique+OS",
+    "/coaching/?plan=Physique%20OS",
+    "/coaching/?plan=Physique+OS",
+    "/coaching?plan=Physique%20OS&from=old",
+  ]) {
+    const res = await request.get(route, { maxRedirects: 0 });
+    expect(res.status(), route).toBe(301);
+    expect(res.headers().location, route).toBe("/rebuild");
+  }
+
+  for (const route of [
+    "/coaching",
+    "/coaching?plan=The%20Ninety",
+    "/coaching?plan=Keep%20the%20Muscle",
+    "/coaching?plan=physique%20os",
+  ]) {
+    const res = await request.get(route, { maxRedirects: 0 });
+    expect(res.status(), route).toBe(200);
+  }
+});
+
 test("retired checkout links point at The Full Rebuild", async ({ page }) => {
   await page.goto("/protein-calculator");
   const system = page.locator("a.btn-startfree");

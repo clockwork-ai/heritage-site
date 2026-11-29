@@ -79,6 +79,16 @@ http.createServer((req,res)=>{
     res.end();
     return;
   }
+  // Old link /coaching?plan=Physique OS. The space may arrive as %20 or +.
+  // Only that plan. The query string is not copied onto /rebuild.
+  if (u === "/coaching" || u === "/coaching/") {
+    const raw = req.url.includes("?") ? req.url.slice(req.url.indexOf("?") + 1) : "";
+    if (new URLSearchParams(raw).get("plan") === "Physique OS") {
+      res.writeHead(301, { Location: "/rebuild" });
+      res.end();
+      return;
+    }
+  }
   if (u === "/api/chat" && req.method === "GET") {
     res.writeHead(200, {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});
     res.end("{}");

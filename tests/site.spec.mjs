@@ -571,6 +571,64 @@ test("old offer aliases redirect to The Full Rebuild", async ({ request }) => {
   expect(kept.headers().location).toBe("/rebuild?from=old");
 });
 
+test("old Physique OS coaching link redirects to The Full Rebuild", async ({ request }) => {
+  const vercel = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+  const htaccess = fs.readFileSync(".htaccess", "utf8");
+  const middleware = fs.readFileSync("middleware.js", "utf8");
+  const coachingRedirects = vercel.redirects.filter(
+    (rule) => rule.source === "/coaching" || rule.source === "/coaching/",
+  );
+  expect(coachingRedirects).toEqual([]);
+  expect(JSON.stringify(vercel.redirects)).not.toContain("?plan=");
+  const physiqueCond = htaccess.split("\n").find((line) => line.startsWith("RewriteCond") && line.includes("plan=Physique"));
+  expect(physiqueCond).toBe('RewriteCond %{QUERY_STRING} "(^|&)plan=Physique(%20|\\+)OS(&|$)"');
+  expect(htaccess).toContain("RewriteRule ^coaching/?$ /rebuild? [R=301,L]");
+  expect(middleware).toContain('url.searchParams.get("plan") === "Physique OS"');
+  expect(middleware).toContain('headers: { Location: "/rebuild" }');
+
+  const { default: edge } = await import("../middleware.js");
+  const exact = [
+    "/coaching?plan=Physique%20OS",
+    "/coaching?plan=Physique+OS",
+    "/coaching/?plan=Physique%20OS",
+    "/coaching/?plan=Physique+OS",
+    "/coaching?plan=Physique%20OS&utm_source=x",
+    "/coaching/?plan=Physique+OS&utm_source=x",
+  ];
+  for (const route of exact) {
+    const res = await request.get(route, { maxRedirects: 0 });
+    expect(res.status(), route).toBe(301);
+    expect(res.headers().location, route).toBe("/rebuild");
+    for (const method of ["GET", "HEAD"]) {
+      const edgeRes = await edge(new Request("https://callumbcoaching.co.uk" + route, { method }));
+      expect(edgeRes.status, route).toBe(308);
+      expect(edgeRes.headers.get("location"), route).toBe("/rebuild");
+    }
+  }
+
+  for (const route of [
+    "/coaching",
+    "/coaching?plan=The%20Ninety",
+    "/coaching?plan=Keep%20the%20Muscle",
+    "/coaching?plan=physique%20os",
+    "/coaching?plan=PHYSIQUE%20OS",
+    "/about?plan=Physique%20OS",
+  ]) {
+    const res = await request.get(route, { maxRedirects: 0 });
+    expect(res.status(), route).toBe(200);
+    const edgeRes = await edge(new Request("https://callumbcoaching.co.uk" + route));
+    expect(edgeRes.status, route).not.toBe(308);
+    expect(edgeRes.headers.get("location"), route).not.toBe("/rebuild");
+  }
+
+  const otherSlash = await edge(new Request("https://callumbcoaching.co.uk/coaching/?plan=The%20Ninety"));
+  expect(otherSlash.status).toBe(308);
+  expect(otherSlash.headers.get("location")).toBe("/coaching?plan=The%20Ninety");
+  const bareSlash = await edge(new Request("https://callumbcoaching.co.uk/coaching/"));
+  expect(bareSlash.status).toBe(308);
+  expect(bareSlash.headers.get("location")).toBe("/coaching");
+});
+
 test("retired checkout links point at The Full Rebuild", async ({ page }) => {
   await page.goto("/protein-calculator");
   const system = page.locator("a.btn-startfree");

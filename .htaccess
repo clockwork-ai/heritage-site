@@ -37,6 +37,11 @@ RewriteRule ^physiqueos/?$ /rebuild [R=301,L]
 RewriteRule ^magnum/?$ /rebuild [R=301,L]
 RewriteRule ^opus/?$ /rebuild [R=301,L]
 
+# Old /coaching?plan=Physique OS link. Case sensitive, same as middleware.js and serve.mjs.
+# The space may be %20 or +. Only that plan. The ? on the target drops the query string.
+RewriteCond %{QUERY_STRING} "(^|&)plan=Physique(%20|\+)OS(&|$)"
+RewriteRule ^coaching/?$ /rebuild? [R=301,L]
+
 # Emails already sent still use this path. Send them to the new guide.
 # The file at the old path is the same PDF, if this rewrite is not applied.
 RewriteRule ^guides/five-numbers\.pdf$ /guides/the-five-foundations.pdf [R=301,L]

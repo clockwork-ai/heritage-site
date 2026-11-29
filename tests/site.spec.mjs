@@ -578,9 +578,7 @@ test("old Physique OS coaching link redirects to The Full Rebuild", async ({ req
   const coachingRedirects = vercel.redirects.filter(
     (rule) => rule.source === "/coaching" || rule.source === "/coaching/",
   );
-  expect(coachingRedirects).toEqual([
-    { source: "/coaching/", destination: "/coaching", permanent: true },
-  ]);
+  expect(coachingRedirects).toEqual([]);
   expect(JSON.stringify(vercel.redirects)).not.toContain("?plan=");
   const physiqueCond = htaccess.split("\n").find((line) => line.startsWith("RewriteCond") && line.includes("plan=Physique"));
   expect(physiqueCond).toBe('RewriteCond %{QUERY_STRING} "(^|&)plan=Physique(%20|\\+)OS(&|$)"');
@@ -622,6 +620,13 @@ test("old Physique OS coaching link redirects to The Full Rebuild", async ({ req
     expect(edgeRes.status, route).not.toBe(308);
     expect(edgeRes.headers.get("location"), route).not.toBe("/rebuild");
   }
+
+  const otherSlash = await edge(new Request("https://callumbcoaching.co.uk/coaching/?plan=The%20Ninety"));
+  expect(otherSlash.status).toBe(308);
+  expect(otherSlash.headers.get("location")).toBe("/coaching?plan=The%20Ninety");
+  const bareSlash = await edge(new Request("https://callumbcoaching.co.uk/coaching/"));
+  expect(bareSlash.status).toBe(308);
+  expect(bareSlash.headers.get("location")).toBe("/coaching");
 });
 
 test("retired checkout links point at The Full Rebuild", async ({ page }) => {

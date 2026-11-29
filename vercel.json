@@ -9,7 +9,6 @@
     { "source": "/about/", "destination": "/about", "permanent": true },
     { "source": "/apply/", "destination": "/apply", "permanent": true },
     { "source": "/book/", "destination": "/book", "permanent": true },
-    { "source": "/coaching/", "destination": "/coaching", "permanent": true },
     { "source": "/free/framework/", "destination": "/free/framework", "permanent": true },
     { "source": "/glp1-blueprint/", "destination": "/glp1-blueprint", "permanent": true },
     { "source": "/glp1-nutrition/", "destination": "/glp1-nutrition", "permanent": true },

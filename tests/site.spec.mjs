@@ -429,11 +429,11 @@ test("links page shows one offer and keeps the campaign", async ({ page }) => {
     "Structure over motivation. It's what got me back after I lost the system through a difficult period, even though I knew exactly what to do. This is 12 months of structured coaching for men who've trained before and want to build it properly this time.",
   );
   await expect(page.locator("main .pay")).toHaveText(
-    "£3,000 a quarter, with the first quarter paid up front. £12,000 for the year.",
+    "£12,000 paid in full, or £3,150 a quarter on the quarterly plan.",
   );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "Twelve months of structured coaching. £3,000 a quarter, with the first quarter paid up front. £12,000 for the year.",
+    "Twelve months of structured coaching. £12,000 paid in full, or £3,150 a quarter on the quarterly plan.",
   );
   const apply = page.locator('a[data-ev="Apply click"]');
   await expect(apply).toHaveText(/Apply for a place/);

@@ -249,7 +249,7 @@ PAGES = [
                     ["Getting an answer", "WhatsApp, within 24 hours", "At the next session", "When the coach can"],
                 ]),
                 note("<b>Prices:</b> " + cite("gymguide") + "; " + cite("trainera") + ". In-person weekly figures are two sessions at £35 to £65."),
-                p('Online coaching isn\'t one price because it isn\'t one service. A £60 plan and one-to-one coaching both get called "online", but they aren\'t the same thing. The 12-month Full Rebuild is £12,000 paid in full, or £3,150 a quarter on the quarterly plan. The full breakdown is in <a href="/online-personal-trainer-cost">what an online personal trainer costs</a>.'),
+                p('Online coaching isn\'t one price because it isn\'t one service. A £60 plan and one-to-one coaching both get called "online", but they aren\'t the same thing. The full breakdown is in <a href="/online-personal-trainer-cost">what an online personal trainer costs</a>.'),
             ]),
             ("In-person", "When in-person is the better choice", [
                 ul([
